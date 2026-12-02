@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudyHub — AP study site
 
-## Getting Started
+Notes, videos, practice questions and (soon) battles for AP Physics 1, Precalculus,
+Statistics and World History: Modern.
 
-First, run the development server:
+## Live site
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+https://dishend.github.io/ap-study-hub/ — rebuilt and published automatically by
+`.github/workflows/pages.yml` every time `main` is pushed (it runs `npm run check` first, so a
+broken question stops the deploy). Progress is saved in each visitor's own browser.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+    npm run dev        # then open http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Check the question bank
 
-## Learn More
+    npm run check      # every question must accept its own answer, point at a real lesson, etc.
+    python scripts/verify-precalc.py   # re-computes every Precalc answer with SymPy (needs sympy + numpy)
 
-To learn more about Next.js, take a look at the following resources:
+## Where things live
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| What | File |
+| --- | --- |
+| Courses + units (all 4 courses) | `src/content/index.ts` |
+| Physics 1 lessons per unit (notes, definitions, videos, links, College Board links) | `src/content/physics-1/unit-N.ts` |
+| Physics 1 AP-style questions per unit | `src/content/physics-1/unit-N-questions.ts` (Unit 1: `unit-1-ap-questions.ts`; `unit-1-questions.ts` = skill drills) |
+| Physics 1 free-response questions (MR / TBR / LAB / QQT) | `src/content/physics-1/frqs.ts` |
+| Builders (`apMaker` also balances the A–D answer key) | `src/content/physics-1/helpers.ts` |
+| Precalc lessons per unit (notes, videos, Flipped Math packets, links) | `src/content/precalc/unit-N.ts` |
+| Precalc questions per unit (AP-style + type-in drills) | `src/content/precalc/unit-N-questions.ts`, plus `bank.ts` and `calc-questions.ts` |
+| Precalc free-response questions (FC / NPC / PC / SM) | `src/content/precalc/frqs.ts` |
+| Precalc builders + Flipped Math / Khan / OpenStax / Paul's link helpers | `src/content/precalc/helpers.ts` |
+| Flipped Math video IDs and PDF file names (generated) | `src/content/precalc/flipped-math.ts` |
+| Extra verified videos per Precalc lesson (generated) | `src/content/precalc/videos.ts` |
+| Practice-exam formats (Precalc has a no-calculator and a calculator part) | `src/lib/exam.ts` |
+| The shape of every piece of content | `src/lib/types.ts` |
+| Progress (saved in the browser for now) | `src/lib/progress.ts` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Adding content
 
-## Deploy on Vercel
+1. Add a lesson to a unit's file (copy an existing lesson as a template).
+2. Add questions with matching `courseId`, `unitId`, `lessonId`.
+3. Every video/link must be checked to exist before it goes in.
+4. Run `npm run check`, then `npm run build`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+New questions start as `reviewStatus: "unreviewed"`. Switch to `"verified"` once a person has
+checked the answer and explanation.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Status
+
+- Done: all of AP Physics 1 (8 units, 43 lessons, 184 AP-style + 35 drill questions, 15 free-response
+  questions, 221 verified videos incl. The Organic Chemistry Tutor in every lesson), unit tests,
+  full practice exam (`/exam/physics-1`), dashboard, question bank, video library.
+- Done: all of AP Precalculus (4 units, 58 lessons, 279 AP-style + 137 drill questions, 12
+  free-response questions in all four exam types, 239 verified videos incl. every Flipped Math lesson
+  video, 432 checked links incl. every Flipped Math notes packet, answer key and extra-practice PDF).
+  Every Precalc answer is re-computed by `scripts/verify-precalc.py`. The practice exam
+  (`/exam/precalc`) has Part A (29, no calculator) and Part B (13, graphing calculator); Unit 4 is
+  taught but left out of the exam, like the real one.
+- Next: AP Statistics and AP World History (ask first).
+- After that: Supabase accounts (invite-only), then the Battle Arena (room codes, 1v1 / 1v1v1).

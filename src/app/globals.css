@@ -1,26 +1,43 @@
 @import "tailwindcss";
 
+/* StudyHub design tokens — a dark academic theme. */
+@theme {
+  --color-bg: #0b0d12;
+  --color-surface: #12151d;
+  --color-raised: #191d27;
+  --color-line: #262b37;
+  --color-ink: #e8eaf0;
+  --color-muted: #969eae;
+  --color-faint: #5f6778;
+  --color-accent: #7c9cff;
+  --color-good: #3ccf91;
+  --color-bad: #ff6b6b;
+  --color-warn: #f0b44c;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --physics: #6e95ff;
+  --precalc: #b388ff;
+  --stats: #34c9a7;
+  --history: #eba95a;
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+/* Equation display */
+.eq {
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
 }
