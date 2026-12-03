@@ -27,7 +27,7 @@ export default function ExamFrqSet({
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <span className="text-muted text-sm">
-          Set {set + 1} of {maxSets} · about {minutes} minutes for all four
+          Set {set + 1} of {maxSets} · about {minutes} minutes for all {order.length}
         </span>
         {maxSets > 1 && (
           <button

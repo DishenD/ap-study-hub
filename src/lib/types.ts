@@ -88,10 +88,25 @@ interface QuestionBase {
   /** Written in AP exam style (4 choices, exam-like wording). Unit tests and
    *  the practice exam draw only from these. Others are skill drills. */
   ap?: boolean;
+  /** World History: the source (excerpt, map description, chart) the question is based on.
+   *  Questions sharing a source share a `set` id and are kept together in a session. */
+  stimulus?: Stimulus;
+  set?: string;
   /** Precalculus: true = graphing calculator section (Part B); false/absent = no calculator. */
   calc?: boolean;
   source: string; // provenance: where the question came from
   reviewStatus: ReviewStatus;
+}
+
+/** A source for a stimulus-based question (AP history exams). */
+export interface Stimulus {
+  /** Shown above the source, e.g. "The passage below is from a letter." */
+  intro?: string;
+  /** The excerpt itself. Empty when the source is a table or chart. */
+  text?: string;
+  /** Citation line, e.g. "Ibn Battuta, travel account, 1350s". */
+  source: string;
+  table?: DataTable;
 }
 
 export interface McqQuestion extends QuestionBase {
@@ -124,7 +139,20 @@ export interface DataTable {
 
 /** Free-response types, in exam order for each course.
  *  Physics 1: MR, TBR, LAB, QQT. Precalculus: FC, NPC, PC, SM (6 points each). */
-export type FrqType = "MR" | "TBR" | "LAB" | "QQT" | "FC" | "NPC" | "PC" | "SM";
+export type FrqType =
+  | "MR"
+  | "TBR"
+  | "LAB"
+  | "QQT"
+  | "FC"
+  | "NPC"
+  | "PC"
+  | "SM"
+  | "SAQ1"
+  | "SAQ2"
+  | "SAQ3"
+  | "DBQ"
+  | "LEQ";
 
 export const frqTypeInfo: Record<
   FrqType,
@@ -170,12 +198,37 @@ export const frqTypeInfo: Record<
     minutes: "about 17",
     calc: false,
   },
+  // AP World History: Modern, starting with the May 2027 exam (College Board
+  // "AP History Exam Updates"): all 3 short-answer questions are required and
+  // each has a source; one required long essay; the DBQ has 7 documents.
+  SAQ1: {
+    name: "Short Answer 1 — secondary source (historian's argument)",
+    points: 3,
+    minutes: "about 13",
+  },
+  SAQ2: {
+    name: "Short Answer 2 — primary text source",
+    points: 3,
+    minutes: "about 13",
+  },
+  SAQ3: {
+    name: "Short Answer 3 — non-text source (chart, map or image)",
+    points: 3,
+    minutes: "about 13",
+  },
+  DBQ: {
+    name: "Document-Based Question",
+    points: 7,
+    minutes: "60, including 15 to read",
+  },
+  LEQ: { name: "Long Essay Question", points: 6, minutes: "40" },
 };
 
 /** Free-response order on each course's exam. */
 export const frqOrder: Partial<Record<CourseId, FrqType[]>> = {
   "physics-1": ["MR", "TBR", "LAB", "QQT"],
   precalc: ["FC", "NPC", "PC", "SM"],
+  "world-history": ["SAQ1", "SAQ2", "SAQ3", "DBQ", "LEQ"],
 };
 
 export interface FrqPart {
@@ -186,6 +239,13 @@ export interface FrqPart {
   example: string; // a full-credit example response
 }
 
+export interface FrqDocument {
+  label: string; // "Document 1", "Source"
+  source: string; // citation line
+  text?: string;
+  table?: DataTable;
+}
+
 export interface Frq {
   id: string;
   courseId: CourseId;
@@ -193,6 +253,8 @@ export interface Frq {
   type: FrqType;
   title: string;
   setup: string[]; // paragraphs describing the scenario
+  /** History: the sources (one for a short answer, seven for a DBQ). */
+  documents?: FrqDocument[];
   table?: DataTable;
   graph?: GraphSpec;
   parts: FrqPart[];

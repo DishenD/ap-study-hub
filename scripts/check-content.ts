@@ -83,6 +83,20 @@ for (const q of questions) {
     );
 }
 
+// History questions on a shared source: every question in a set has the same source.
+const sets = new Map<string, string>();
+for (const q of questions) {
+  if (!q.set) continue;
+  const key = JSON.stringify(q.stimulus);
+  if (!q.stimulus) problems.push(`${q.id}: in set ${q.set} but has no source`);
+  else if (sets.has(q.set) && sets.get(q.set) !== key)
+    problems.push(`${q.id}: set ${q.set} has different sources`);
+  sets.set(q.set, key);
+}
+for (const q of questions)
+  if (q.courseId === "world-history" && q.ap && !q.stimulus)
+    problems.push(`${q.id}: AP-style World History questions need a source`);
+
 for (const q of questions)
   if (q.calc && q.courseId !== "precalc")
     problems.push(`${q.id}: calculator flag is only for Precalculus`);
@@ -125,6 +139,11 @@ for (const { course, unit, lesson } of allLessons) {
     !lesson.videos.some((v) => v.channel === "Flipped Math")
   )
     problems.push(`${where}: no Flipped Math video`);
+  if (
+    course.id === "world-history" &&
+    !lesson.videos.some((v) => v.channel === "Heimler's History")
+  )
+    problems.push(`${where}: no Heimler's History video`);
   if (!lesson.notes.length || !lesson.definitions.length)
     problems.push(`${where}: notes or definitions missing`);
 }

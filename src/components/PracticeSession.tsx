@@ -6,8 +6,8 @@ import {
   answerText,
   grade,
   parseNumber,
+  pickRandom,
   pickWeighted,
-  shuffle,
   type Response,
 } from "@/lib/grade";
 import { recordAttempt, toggleFlag, useProgress } from "@/lib/progress";
@@ -95,7 +95,7 @@ export default function PracticeSession({
     const picked =
       unitWeights && n < pool.length
         ? pickWeighted(pool, n, unitWeights)
-        : shuffle(pool).slice(0, Math.min(n, pool.length));
+        : pickRandom(pool, n);
     setQueue(picked);
     setIdx(0);
     setResults([]);

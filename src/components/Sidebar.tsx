@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { examFormats } from "@/lib/exam";
 
 const nav = [
   { href: "/", label: "Dashboard", icon: "◧" },
@@ -18,8 +19,19 @@ const later = ["Leaderboard", "Profile"];
 export default function Sidebar() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  // The Practice Exam link follows the course being viewed (default Physics 1).
+  const viewing = path.match(/^\/(?:courses|exam)\/([^/]+)/)?.[1];
+  const examCourse =
+    viewing && viewing in examFormats ? viewing : "physics-1";
+  const links = nav.map((n) =>
+    n.label === "Practice Exam" ? { ...n, href: `/exam/${examCourse}` } : n,
+  );
   const isActive = (href: string) =>
-    href === "/" ? path === "/" : path.startsWith(href);
+    href === "/"
+      ? path === "/"
+      : href.startsWith("/exam/")
+        ? path.startsWith("/exam/")
+        : path.startsWith(href);
 
   return (
     <aside className="border-line bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:border-r">
@@ -45,7 +57,7 @@ export default function Sidebar() {
       <nav
         className={`${open ? "block" : "hidden"} thin-scroll px-3 pb-4 md:block`}
       >
-        {nav.map((n) => (
+        {links.map((n) => (
           <Link
             key={n.href}
             href={n.href}

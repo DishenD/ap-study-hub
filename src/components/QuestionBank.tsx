@@ -242,8 +242,7 @@ export default function QuestionBank({
             })}
             {filtered.length === 0 && (
               <div className="text-muted px-5 py-10 text-center text-sm">
-                No questions match yet. Only AP Physics 1 Unit 1 has questions
-                so far.
+                No questions match these filters.
               </div>
             )}
           </div>

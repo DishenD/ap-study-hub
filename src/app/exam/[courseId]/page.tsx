@@ -64,9 +64,11 @@ export default async function ExamPage({
         questions in {totalMin} minutes
         {fmt.parts.length > 1 &&
           ` (${fmt.parts.map((p) => `${p.mcq} in ${p.minutes} min`).join(", then ")})`}
-        , and Section II has 4 free-response questions in {fmt.frqMinutes}{" "}
-        minutes. Questions are picked to match the official unit weights, so a
-        new attempt gives you a new mix.
+.{" "}
+        {fmt.frqSummary ??
+          `Section II has 4 free-response questions in ${fmt.frqMinutes} minutes.`}{" "}
+        Questions are picked to match the official unit weights, so a new
+        attempt gives you a new mix.
       </p>
 
       {fmt.parts.map((part) => {
@@ -93,7 +95,7 @@ export default async function ExamPage({
       })}
 
       <h2 className="font-display mt-12 mb-2 text-2xl">
-        Section II — Free response
+        {fmt.frqTitle ?? "Section II — Free response"}
       </h2>
       <p className="text-muted mb-4 max-w-3xl text-sm leading-relaxed">
         {fmt.frqNote}

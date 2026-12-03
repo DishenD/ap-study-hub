@@ -69,10 +69,46 @@ export function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+/** Questions that share a source (same `set`) form one block; others are blocks of one. */
+function toBlocks(pool: Question[]): Question[][] {
+  const blocks: Question[][] = [];
+  const bySet = new Map<string, Question[]>();
+  for (const q of pool) {
+    if (!q.set) {
+      blocks.push([q]);
+      continue;
+    }
+    let b = bySet.get(q.set);
+    if (!b) {
+      b = [];
+      bySet.set(q.set, b);
+      blocks.push(b);
+    }
+    b.push(q);
+  }
+  return blocks;
+}
+
+/** Takes whole blocks until there are `n` questions (the last block may be cut short). */
+function takeBlocks(blocks: Question[][], n: number): Question[] {
+  const out: Question[] = [];
+  for (const b of blocks) {
+    if (out.length >= n) break;
+    out.push(...b.slice(0, n - out.length));
+  }
+  return out;
+}
+
+/** A random `n` questions. Questions on the same source stay together, as on AP history exams. */
+export function pickRandom(pool: Question[], n: number): Question[] {
+  return takeBlocks(shuffle(toBlocks(pool)), Math.min(n, pool.length));
+}
+
 /**
  * Picks `n` questions so each unit appears in proportion to its weight
  * (e.g. the AP exam weighting), then shuffles them. If a unit has too few
- * questions, the rest are filled from whatever is left.
+ * questions, the rest are filled from whatever is left. Questions that share
+ * a source are kept together.
  */
 export function pickWeighted(
   pool: Question[],
@@ -81,16 +117,25 @@ export function pickWeighted(
 ): Question[] {
   const units = Object.keys(weights);
   const sum = units.reduce((s, u) => s + weights[u], 0);
-  const byUnit = new Map(
-    units.map((u) => [u, shuffle(pool.filter((q) => q.unitId === u))]),
-  );
-  const picked: Question[] = [];
+  const chosen: Question[][] = [];
+  const used = new Set<Question[]>();
+  const blocks = toBlocks(pool);
+  let count = 0;
   for (const u of units) {
     const want = Math.round((n * weights[u]) / sum);
-    picked.push(...(byUnit.get(u) ?? []).slice(0, want));
+    let got = 0;
+    for (const b of shuffle(blocks.filter((b) => b[0].unitId === u))) {
+      if (got >= want) break;
+      chosen.push(b);
+      used.add(b);
+      got += b.length;
+      count += b.length;
+    }
   }
-  const used = new Set(picked.map((q) => q.id));
-  const rest = shuffle(pool.filter((q) => !used.has(q.id)));
-  while (picked.length < n && rest.length) picked.push(rest.pop()!);
-  return shuffle(picked.slice(0, n));
+  for (const b of shuffle(blocks.filter((b) => !used.has(b)))) {
+    if (count >= n) break;
+    chosen.push(b);
+    count += b.length;
+  }
+  return takeBlocks(shuffle(chosen), n);
 }

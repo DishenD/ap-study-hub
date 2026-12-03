@@ -4,6 +4,7 @@ import { useState } from "react";
 import { frqTypeInfo, type Frq } from "@/lib/types";
 import DataTableView from "./DataTableView";
 import MotionGraph from "./MotionGraph";
+import SourceBox from "./SourceBox";
 
 // One free-response question. Students answer on paper, then reveal the
 // scoring guide and tick each point they earned, the way AP readers score.
@@ -39,6 +40,19 @@ export default function FrqView({
           </p>
         ))}
       </div>
+      {frq.documents && (
+        <div className="mt-5">
+          {frq.documents.map((d) => (
+            <SourceBox
+              key={d.label}
+              label={d.label}
+              text={d.text}
+              source={d.source}
+              table={d.table}
+            />
+          ))}
+        </div>
+      )}
       {frq.table && <DataTableView t={frq.table} />}
       {frq.graph && <MotionGraph g={frq.graph} />}
 

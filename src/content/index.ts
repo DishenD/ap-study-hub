@@ -87,6 +87,7 @@ import {
   unit4ReviewVideos as pc4ReviewVideos,
 } from "./precalc/unit-4";
 import { unit4Questions as pc4Questions } from "./precalc/unit-4-questions";
+import { worldHistoryUnits, worldHistoryQuestions, worldHistoryFrqs } from "./world-history";
 
 // Unit lists follow each course's College Board Course and Exam Description.
 // A unit with an empty `lessons` array shows as "coming soon".
@@ -225,17 +226,7 @@ export const courses: Course[] = [
     short: "World History",
     tagline: "Modern world history, 1200–present",
     accent: "var(--history)",
-    units: [
-      u(1, "The Global Tapestry (c. 1200–1450)", "8–10%"),
-      u(2, "Networks of Exchange (c. 1200–1450)", "8–10%"),
-      u(3, "Land-Based Empires (c. 1450–1750)", "12–15%"),
-      u(4, "Transoceanic Interconnections (c. 1450–1750)", "12–15%"),
-      u(5, "Revolutions (c. 1750–1900)", "12–15%"),
-      u(6, "Consequences of Industrialization (c. 1750–1900)", "12–15%"),
-      u(7, "Global Conflict (c. 1900–present)", "8–10%"),
-      u(8, "Cold War and Decolonization (c. 1900–present)", "8–10%"),
-      u(9, "Globalization (c. 1900–present)", "8–10%"),
-    ],
+    units: worldHistoryUnits,
   },
 ];
 
@@ -255,9 +246,14 @@ export const questions: Question[] = [
   ...pc4Questions,
   ...pcBank,
   ...pcCalc,
+  ...worldHistoryQuestions,
 ];
 
-export const frqs: Frq[] = [...physicsFrqs, ...precalcFrqs];
+export const frqs: Frq[] = [
+  ...physicsFrqs,
+  ...precalcFrqs,
+  ...worldHistoryFrqs,
+];
 
 /** AP-style questions only (what unit tests and the practice exam use). */
 export function apQuestionsFor(filter: {

@@ -4,6 +4,7 @@ import type { Question } from "@/lib/types";
 import type { Response } from "@/lib/grade";
 import DataTableView from "./DataTableView";
 import MotionGraph from "./MotionGraph";
+import SourceBox from "./SourceBox";
 
 interface Props {
   q: Question;
@@ -43,6 +44,15 @@ export default function QuestionView({
         ))}
       </div>
 
+      {q.stimulus && (
+        <SourceBox
+          label={q.set ? "Source" : undefined}
+          intro={q.stimulus.intro}
+          text={q.stimulus.text}
+          source={q.stimulus.source}
+          table={q.stimulus.table}
+        />
+      )}
       {q.prompt.split("\n\n").map((para, i) => (
         <p key={i} className="mb-3 text-[17px] leading-relaxed last:mb-0">
           {para}

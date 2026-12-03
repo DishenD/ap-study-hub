@@ -8,6 +8,7 @@ import {
   getUnit,
 } from "@/content";
 import FrqView from "@/components/FrqView";
+import { examFormats } from "@/lib/exam";
 import PracticeSession from "@/components/PracticeSession";
 import type { CourseId } from "@/lib/types";
 
@@ -47,6 +48,15 @@ export default async function UnitTestPage({
 
   const mcqs = apQuestionsFor({ courseId: courseId as CourseId, unitId });
   const frqs = frqsFor(courseId, unitId);
+  // Exam pace: Physics 1 about 2 min per question, Precalc about 2.2-3 min, World History 1 min.
+  const fmt = examFormats[courseId as CourseId];
+  const pace = fmt
+    ? Math.round((fmt.parts[0].minutes * 60) / fmt.parts[0].mcq)
+    : 120;
+  const paceText =
+    pace % 60 === 0
+      ? `${pace / 60} minute${pace === 60 ? "" : "s"}`
+      : `about ${Math.round(pace / 6) / 10} minutes`;
 
   return (
     <div>
@@ -77,8 +87,8 @@ export default async function UnitTestPage({
           title={`Unit ${unit.number}: ${unit.title}`}
           defaultTimed
           limit={15}
-          secondsPerQuestion={121}
-          intro="Pick how many questions you want. Timed mode gives you about 2 minutes per question, the same pace as the real exam (42 questions in 85 minutes)."
+          secondsPerQuestion={pace}
+          intro={`Pick how many questions you want. Timed mode gives you ${paceText} per question, the same pace as the real exam${fmt ? ` (${fmt.parts[0].mcq} questions in ${fmt.parts[0].minutes} minutes)` : ""}.`}
         />
       ) : (
         <p className="text-muted">No AP-style questions for this unit yet.</p>
