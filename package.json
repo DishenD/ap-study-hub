@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "tsx scripts/check-content.ts"
+    "check": "tsx scripts/check-content.ts",
+    "test:battle": "tsx scripts/test-battle.ts"
   },
   "dependencies": {
     "next": "15.5.29",
+    "peerjs": "^1.5.5",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },

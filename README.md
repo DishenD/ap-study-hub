@@ -1,6 +1,6 @@
 # StudyHub — AP study site
 
-Notes, videos, practice questions and (soon) battles for AP Physics 1, Precalculus,
+Notes, videos, practice questions and live quiz battles for AP Physics 1, Precalculus,
 Statistics and World History: Modern.
 
 ## Live site
@@ -16,6 +16,7 @@ broken question stops the deploy). Progress is saved in each visitor's own brows
 ## Check the question bank
 
     npm run check      # every question must accept its own answer, point at a real lesson, etc.
+    npm run test:battle  # Battle Arena rules (scoring, timeouts, players leaving) without a network
     python scripts/verify-precalc.py   # re-computes every Precalc answer with SymPy (needs sympy + numpy)
 
 ## Where things live
@@ -59,4 +60,8 @@ checked the answer and explanation.
   (`/exam/precalc`) has Part A (29, no calculator) and Part B (13, graphing calculator); Unit 4 is
   taught but left out of the exam, like the real one.
 - Next: AP Statistics and AP World History (ask first).
-- After that: Supabase accounts (invite-only), then the Battle Arena (room codes, 1v1 / 1v1v1).
+- Battle Arena (built 2026-12-03): /battle. Room codes, 2-8 players, host picks course/unit/lesson,
+  count, difficulty, question type and timer. Browsers connect directly with PeerJS (WebRTC); the
+  host's browser runs the game (`src/lib/battle/game.ts`), `src/lib/battle/net.ts` is the only
+  network code, so it can move to Supabase Realtime later. Head-to-head records are per browser.
+- After that: Supabase accounts (invite-only).
